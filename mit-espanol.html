@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MIT en Español — Tarjetas de Práctica</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 720px; margin: 0 auto; padding: 1.5rem; background:#f7f7f9; color:#222; }
+  h1 { font-size: 1.4rem; }
+  .filtros { display:flex; gap:.5rem; flex-wrap:wrap; margin:1rem 0; }
+  .filtros button { padding:.4rem .8rem; border:1px solid #ccc; border-radius:999px; background:#fff; cursor:pointer; }
+  .filtros button.activo { background:#2b6cb0; color:#fff; border-color:#2b6cb0; }
+  .tarjeta { background:#fff; border-radius:14px; padding:1.2rem 1.4rem; margin:.9rem 0; box-shadow:0 1px 4px rgba(0,0,0,.08); }
+  .frase { font-size:1.6rem; font-weight:700; letter-spacing:.5px; }
+  .silaba-alta { color:#c53030; }
+  .meta { font-size:.85rem; color:#666; margin-top:.4rem; }
+  .golpes { display:flex; gap:.4rem; margin-top:.8rem; flex-wrap:wrap; }
+  .golpe { width:38px; height:38px; border-radius:50%; background:#e2e8f0; display:flex; align-items:center; justify-content:center; font-size:.75rem; color:#555; }
+  .golpe.tonica { background:#feb2b2; color:#742a2a; font-weight:700; }
+  .nota { font-size:.8rem; color:#777; margin-top:1.5rem; line-height:1.5; }
+</style>
+</head>
+<body>
+<h1>Terapia de Entonación Melódica — Práctica en Español</h1>
+<p class="meta">Toca una tarjeta para escuchar la frase (voz del navegador). Golpea la mano izquierda en cada sílaba; la sílaba tónica va más alta y fuerte.</p>
+
+<div class="filtros">
+  <button data-nivel="todas" class="activo">Todas</button>
+  <button data-nivel="2">2 sílabas</button>
+  <button data-nivel="3">3 sílabas</button>
+  <button data-nivel="4">4+ sílabas</button>
+</div>
+
+<div id="lista"></div>
+
+<p class="nota">Este material es de práctica complementaria y no sustituye la evaluación de un fonoaudiólogo/logopeda. Ajusta las frases a la realidad del paciente.</p>
+
+<script>
+const FRASES = [
+  { texto: "Hola", silabas: ["HO","la"], tonica: 0, nivel: 2 },
+  { texto: "Gracias", silabas: ["GRA","cias"], tonica: 0, nivel: 2 },
+  { texto: "Agua", silabas: ["A","gua"], tonica: 0, nivel: 2 },
+  { texto: "Ayuda", silabas: ["a","YU","da"], tonica: 1, nivel: 3 },
+  { texto: "Buenos días", silabas: ["BUE","nos","DÍ","as"], tonica: 2, nivel: 4 },
+  { texto: "Me llamo Ana", silabas: ["Me","LLA","mo","A","na"], tonica: 1, nivel: 4 },
+  { texto: "Tengo hambre", silabas: ["TEN","go","HAM","bre"], tonica: 0, nivel: 4 },
+  { texto: "Estoy bien", silabas: ["Es","toy","BIEN"], tonica: 2, nivel: 3 },
+  { texto: "¿Cómo estás?", silabas: ["CÓ","mo","es","TÁS"], tonica: 3, nivel: 4 },
+  { texto: "Hasta luego", silabas: ["HAS","ta","LUE","go"], tonica: 2, nivel: 4 },
+  { texto: "Por favor", silabas: ["Por","fa","VOR"], tonica: 2, nivel: 3 },
+  { texto: "No entiendo", silabas: ["No","en","TIEN","do"], tonica: 2, nivel: 4 }
+];
+
+const lista = document.getElementById("lista");
+let nivelActivo = "todas";
+
+function render() {
+  lista.innerHTML = "";
+  FRASES.filter(f => nivelActivo === "todas" || (nivelActivo === "4" ? f.nivel >= 4 : f.nivel == nivelActivo))
+    .forEach(f => {
+      const div = document.createElement("div");
+      div.className = "tarjeta";
+      div.innerHTML = `
+        <div class="frase">${f.silabas.map((s,i) => i === f.tonica ? `<span class="silaba-alta">${s}</span>` : s).join("-")}</div>
+        <div class="meta">${f.texto} · ${f.silabas.length} sílabas · tónica: sílaba ${f.tonica + 1}</div>
+        <div class="golpes">${f.silabas.map((s,i) => `<div class="golpe ${i === f.tonica ? "tonica" : ""}">${i+1}</div>`).join("")}</div>
+      `;
+      div.addEventListener("click", () => hablar(f.texto));
+      lista.appendChild(div);
+    });
+}
+
+function hablar(texto) {
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(texto);
+  u.lang = "es-ES";
+  u.rate = 0.7;
+  u.pitch = 1.2;
+  speechSynthesis.speak(u);
+}
+
+document.querySelectorAll(".filtros button").forEach(b => {
+  b.addEventListener("click", () => {
+    document.querySelectorAll(".filtros button").forEach(x => x.classList.remove("activo"));
+    b.classList.add("activo");
+    nivelActivo = b.dataset.nivel;
+    render();
+  });
+});
+
+render();
+</script>
+</body>
+</html>
